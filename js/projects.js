@@ -30,9 +30,10 @@
 //                          Default-nya true jika field ini dihapus.
 // - featured    (opsional) true = tampil sebagai card besar di grup
 //                          "Featured work"; selain itu masuk "Earlier work".
-// - gallery     (opsional) Screenshot tambahan untuk dialog detail:
+// - gallery     (opsional) Screenshot tambahan, berurutan:
 //                          [{ src: "./img/portfolio/x.webp", alt: "..." }].
-//                          `image` selalu menjadi gambar pertama galeri.
+//                          `image` selalu gambar pertama; urutan array ini
+//                          dipakai slideshow card, galeri detail, dan lightbox.
 // - details     (opsional) Informasi tambahan untuk dialog detail:
 //     - overview   (string) Penjelasan lengkap project.
 //     - problem    (string) Tujuan project (tampil sebagai "Objective").
@@ -133,9 +134,13 @@ const portfolioProjects = [
       "Spatie Permission",
     ],
     featured: true,
-    image: "./img/portfolio/LMS - Dashboard.webp",
-    imageAlt: "LMS dashboard with school statistics and the weekly subject schedule",
+    image: "./img/portfolio/LMS - Landing Page.webp",
+    imageAlt: "Learning Management System landing page for Madina Islamic School",
     gallery: [
+      {
+        src: "./img/portfolio/LMS - Dashboard.webp",
+        alt: "LMS dashboard with school statistics and the weekly subject schedule",
+      },
       {
         src: "./img/portfolio/LMS - Classroom.webp",
         alt: "Classroom management table with homeroom teachers and academic years",
@@ -161,6 +166,14 @@ const portfolioProjects = [
         "Materials, assignments, submissions, online tests, and question banks",
         "Attendance, grading, leger processing, and multiple report-card formats",
         "Excel imports, document exports, QR student cards, and activity logging",
+      ],
+      highlights: [
+        "Token-based API authentication with Laravel Sanctum, including access-token refresh",
+        "Fine-grained Spatie permissions enforced per controller action, with route groups per role",
+        "Thin controllers backed by service classes, Form Request validation, and API Resources for consistent JSON responses",
+        "Shared response and pagination helpers so every endpoint returns the same envelope",
+        "Scheduled commands that close expired online tests, rotate test PINs, prune activity logs, and run automated backups",
+        "Report-card services that generate several curriculum formats from the same grading data",
       ],
     },
   },
@@ -210,6 +223,13 @@ const portfolioProjects = [
         "Level quotas, batches, classroom placement, and student promotion",
         "Admin dashboards, announcements, observation schedules, and PDF/Excel exports",
       ],
+      highlights: [
+        "Midtrans payment notifications verified by signature key before any status change",
+        "Idempotent callback handling: repeated notifications for a paid invoice are ignored and duplicate payments are logged",
+        "A billing service that syncs transaction status with Midtrans and marks the linked registration, admission, or fee record as paid",
+        "Bank virtual-account inquiry and payment endpoints with validated requests and explicit responses for unknown, already-paid, or mismatched bills",
+        "Route middleware that separates parent and admin areas and requires a completed profile before registration steps",
+      ],
     },
   },
   {
@@ -257,13 +277,20 @@ const portfolioProjects = [
       problem:
         "Support a structured recruitment flow from publishing a vacancy and receiving applications through review, interviews, and a final decision.",
       role:
-        "Backend development: application logic, validation, file uploads, applicant workflows, and permission-based access.",
+        "Backend development in a team project. My verified contribution is the core recruitment data model: the database schema, Eloquent models, and enums behind vacancies, application forms, and applications.",
       features: [
         "Job listing management with draft, published, and closed states",
         "Configurable application forms with custom fields and file uploads",
         "Applicant search and filtering by vacancy, department, unit, status, and date",
         "Application status history, review notes, and interview scheduling",
         "Administrator, role, department, and unit configuration",
+      ],
+      highlights: [
+        "Relational schema for departments, units, vacancies, reusable form fields, applications, and per-field answers",
+        "Dynamic application forms: a vacancy-to-field pivot stores whether each field is required and its display order",
+        "Form-field types and statuses modeled as PHP backed enums and used directly for database enum columns",
+        "JSON columns for field options, accepted file types, and per-field upload size limits",
+        "UUIDs and unique slugs as public identifiers, with foreign keys between vacancies, units, and departments",
       ],
     },
   },

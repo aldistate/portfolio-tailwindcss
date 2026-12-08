@@ -14,9 +14,15 @@
     <meta name="theme-color" content="#020617" />
     <meta name="color-scheme" content="dark" />
     <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="#ffffff" />
 
-    <!-- Open Graph / social preview. Ganti URL gambar dengan gambar 1200x630 jika tersedia. -->
+    <!-- Open Graph / social preview (gambar 1200x630: img/og-image.png).
+         PERLU DIISI setelah domain publik pasti, mis. https://domain-anda/:
+         1. Aktifkan og:url dan link canonical di bawah.
+         2. Ganti "./img/og-image.png" pada og:image & twitter:image menjadi
+            URL absolut (https://domain-anda/img/og-image.png). WhatsApp,
+            LinkedIn, dan Telegram membutuhkan URL absolut untuk preview. -->
+    <!-- <meta property="og:url" content="https://domain-anda/" /> -->
+    <!-- <link rel="canonical" href="https://domain-anda/" /> -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Aldi Putra Nawasta" />
     <meta
@@ -27,8 +33,16 @@
       property="og:description"
       content="Laravel back-end developer building RESTful APIs, database-driven systems, and payment integrations."
     />
-    <meta property="og:image" content="./img/aldiputra.png" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="./img/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Aldi Putra Nawasta, Laravel Back-End Developer, with screenshots of backend projects"
+    />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
       content="Aldi Putra Nawasta | Laravel Back-End Developer"
@@ -37,7 +51,11 @@
       name="twitter:description"
       content="Laravel back-end developer building RESTful APIs, database-driven systems, and payment integrations."
     />
-    <meta name="twitter:image" content="./img/aldiputra.png" />
+    <meta name="twitter:image" content="./img/og-image.png" />
+    <meta
+      name="twitter:image:alt"
+      content="Aldi Putra Nawasta, Laravel Back-End Developer, with screenshots of backend projects"
+    />
 
     <link rel="icon" href="./ico/favicon2.ico" type="image/x-icon" />
     <!-- Menandai bahwa JS aktif sebelum paint, agar fallback <details> tidak
@@ -765,13 +783,19 @@
                   into reliable backend workflows, writing maintainable code, and
                   solving practical problems through software.
                 </p>
+                <p data-reveal data-reveal-delay="220">
+                  I also use AI assistants and coding agents to support
+                  technical research, planning, debugging, and documentation.
+                  They speed up my workflow; the backend fundamentals and the
+                  decisions stay mine.
+                </p>
               </div>
 
               <a
                 href="#contact"
                 class="link-arrow mt-7"
                 data-reveal
-                data-reveal-delay="220"
+                data-reveal-delay="290"
               >
                 Let's work together
                 <svg
@@ -875,8 +899,8 @@
             <h2 class="section-title">A backend-first stack for reliable web applications.</h2>
             <p class="section-description">
               Backend application logic, data, APIs, and the frontend tools I
-              use to integrate and support complete systems. Only technologies
-              used in my actual projects are listed here.
+              use to integrate and support complete systems, plus the AI tools
+              that support my workflow. Only tools I actually use are listed.
             </p>
           </div>
 
@@ -999,6 +1023,74 @@
                 <li class="badge">GitHub</li>
                 <li class="badge">Figma</li>
               </ul>
+            </div>
+
+            <!-- Kategori pendukung: sengaja diletakkan terakhir agar backend
+                 tetap menjadi fokus utama. -->
+            <div
+              class="skill-card card h-full sm:col-span-2 lg:col-span-6"
+              data-reveal="scale"
+              data-reveal-delay="430"
+            >
+              <div class="flex items-start justify-between gap-4">
+                <span class="icon-box" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" />
+                    <circle cx="12" cy="12" r="3.2" />
+                  </svg>
+                </span>
+                <span class="skill-index" aria-hidden="true">06</span>
+              </div>
+              <div class="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
+                <h3 class="text-base font-semibold text-white">AI &amp; AI-Assisted Development</h3>
+                <span class="skill-tag">Supporting skill</span>
+              </div>
+              <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-400">
+                I use AI tools and coding agents to improve my development
+                workflow, from technical research and planning to
+                implementation support, debugging, code analysis, and
+                documentation.
+              </p>
+              <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
+                <div>
+                  <h4 class="skill-group-label">AI assistants</h4>
+                  <ul class="mt-3 flex flex-wrap gap-2">
+                    <li class="badge">ChatGPT</li>
+                    <li class="badge">Gemini</li>
+                  </ul>
+                </div>
+                <div>
+                  <h4 class="skill-group-label">AI coding agents</h4>
+                  <ul class="mt-3 flex flex-wrap gap-2">
+                    <li class="badge">OpenCode</li>
+                    <li class="badge">Claude Code</li>
+                  </ul>
+                </div>
+                <div>
+                  <h4 class="skill-group-label">AI models I have used</h4>
+                  <ul class="mt-3 flex flex-wrap gap-2">
+                    <li class="badge">DeepSeek</li>
+                    <li class="badge">Claude Opus</li>
+                    <li class="badge">Claude Sonnet</li>
+                    <li class="badge">Claude Haiku</li>
+                    <li class="badge">Fable</li>
+                    <li class="badge">Other Claude models</li>
+                  </ul>
+                </div>
+                <div class="lg:col-span-2">
+                  <h4 class="skill-group-label">Practices</h4>
+                  <ul class="mt-3 flex flex-wrap gap-2">
+                    <li class="badge">AI-Assisted Coding</li>
+                    <li class="badge">AI-Assisted Debugging</li>
+                    <li class="badge">Prompt Engineering</li>
+                    <li class="badge">Code Analysis</li>
+                    <li class="badge">Technical Research</li>
+                    <li class="badge">Development Planning</li>
+                    <li class="badge">AI-Assisted Documentation</li>
+                    <li class="badge">Multi-Model AI Workflow</li>
+                  </ul>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -1306,6 +1398,28 @@
           <div data-dialog-content></div>
         </div>
       </div>
+    </dialog>
+
+    <!-- Lightbox screenshot; dibuka dari galeri di dialog project. -->
+    <dialog id="lightbox" class="lightbox" aria-label="Screenshot viewer">
+      <div class="lightbox-stage" data-lightbox-stage>
+        <figure class="lightbox-figure">
+          <img data-lightbox-img class="lightbox-img" src="data:," alt="" />
+          <figcaption class="lightbox-caption">
+            <span data-lightbox-caption></span>
+            <span class="lightbox-counter" data-lightbox-counter></span>
+          </figcaption>
+        </figure>
+      </div>
+      <button type="button" class="lightbox-btn lightbox-close" data-lightbox-close aria-label="Close fullscreen view">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+      <button type="button" class="lightbox-btn lightbox-prev" data-lightbox-prev aria-label="Previous screenshot">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m15 6-6 6 6 6" /></svg>
+      </button>
+      <button type="button" class="lightbox-btn lightbox-next" data-lightbox-next aria-label="Next screenshot">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m9 6 6 6-6 6" /></svg>
+      </button>
     </dialog>
 
     <!-- ================================================== -->

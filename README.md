@@ -21,6 +21,7 @@ portfolio-tailwindcss/
 │   └── main.js             # Render card + interaksi UI
 ├── img/
 │   ├── aldiputra.png       # Foto hero
+│   ├── og-image.png        # Gambar preview sosial 1200x630 (Open Graph)
 │   └── portfolio/          # Screenshot project (WebP untuk website, PNG asli disimpan)
 ├── ico/favicon2.ico
 ├── tailwind.config.js      # Warna brand, container, shadow
@@ -66,7 +67,7 @@ Semua data project berada di **`js/projects.js`**. Tidak perlu menyalin markup c
 | `repoUrl`     | Tidak | URL repository publik. Gunakan `null` jika tidak dipublikasikan.        |
 | `published`   | Tidak | `false` untuk menyembunyikan project. Default `true`.                   |
 | `featured`    | Tidak | `true` = card besar di grup "Featured work"; lainnya masuk "Earlier work". |
-| `gallery`     | Tidak | Screenshot tambahan untuk dialog: `[{ src, alt }]`. `image` selalu jadi gambar pertama. |
+| `gallery`     | Tidak | Screenshot tambahan, berurutan: `[{ src, alt }]`. `image` selalu jadi gambar pertama. Urutan yang sama dipakai slideshow card (ganti otomatis ±4,5 detik), galeri dialog, dan lightbox. |
 | `details`     | Tidak | Object info tambahan untuk dialog detail (lihat di bawah).              |
 
 ### Detail Project Dialog
@@ -253,3 +254,6 @@ Website ini sepenuhnya statis. Jalankan `npm run build`, lalu deploy `index.html
 - Tombol **Explore project** selalu terlihat, sehingga detail project tidak bergantung pada hover di layar sentuh.
 - Gambar project memakai `loading="lazy"` dan `decoding="async"`.
 - Meta description, Open Graph, Twitter Card, dan JSON-LD dasar sudah disertakan.
+- `og:image` memakai `img/og-image.png` (1200x630). Setelah domain publik pasti,
+  ganti path relatifnya dengan URL absolut dan aktifkan `og:url`/canonical
+  (lihat komentar di `<head>` `index.html`).

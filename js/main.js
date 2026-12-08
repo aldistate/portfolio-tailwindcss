@@ -192,19 +192,158 @@
     return images;
   };
 
+  // ==================================================
+  // SLIDESHOW REUSABLE (card project + galeri dialog)
+  // ==================================================
+  // Satu komponen untuk semua slideshow. Autoplay berhenti selama ada
+  // minimal satu "hold" aktif: offscreen, hover, focus, tab, motion, user,
+  // lightbox. Hanya ada satu timer per slideshow.
+  const SLIDESHOW = { interval: 4500 };
+  const slideshows = new Set();
+
+  /** Layer gambar bertumpuk; gambar selain pertama baru dimuat saat dibutuhkan. */
+  const slidesMarkup = (images, { eager = false } = {}) =>
+    images
+      .map(
+        (image, position) => `<img
+          ${position === 0 ? `src="${escapeHtml(image.src)}"` : `data-src="${escapeHtml(image.src)}" aria-hidden="true"`}
+          alt="${escapeHtml(image.alt)}"
+          width="1600"
+          height="800"
+          ${eager && position === 0 ? "" : 'loading="lazy"'}
+          decoding="async"
+          data-slide
+          class="project-slide${position === 0 ? " is-active" : ""}"
+        />`,
+      )
+      .join("");
+
+  const createSlideshow = (frame, { holds = [], onChange, onEmpty } = {}) => {
+    const slides = Array.from(frame.querySelectorAll("[data-slide]"));
+    const paused = new Set(holds);
+    if (document.hidden) paused.add("tab");
+    let index = 0;
+    let timer = null;
+
+    const load = (position) => {
+      const slide = slides[position];
+      if (slide?.dataset.src) {
+        slide.src = slide.dataset.src;
+        delete slide.dataset.src;
+      }
+    };
+
+    const schedule = () => {
+      window.clearTimeout(timer);
+      timer = null;
+      if (paused.size || slides.length < 2) return;
+      timer = window.setTimeout(() => show(index + 1), SLIDESHOW.interval);
+    };
+
+    const show = (target) => {
+      const count = slides.length;
+      if (!count) return;
+      let next = ((target % count) + count) % count;
+      // Lewati gambar yang gagal dimuat; jika semuanya gagal, pakai placeholder.
+      for (let step = 0; step < count && "broken" in slides[next].dataset; step += 1) {
+        next = (next + 1) % count;
+      }
+      if ("broken" in slides[next].dataset) {
+        window.clearTimeout(timer);
+        onEmpty?.();
+        return;
+      }
+
+      index = next;
+      load(index);
+      load((index + 1) % count); // preload gambar berikutnya
+      slides.forEach((slide, position) => {
+        const active = position === index;
+        slide.classList.toggle("is-active", active);
+        if (active) slide.removeAttribute("aria-hidden");
+        else slide.setAttribute("aria-hidden", "true");
+      });
+      onChange?.(index);
+      schedule();
+    };
+
+    slides.forEach((slide, position) => {
+      slide.addEventListener(
+        "error",
+        () => {
+          slide.dataset.broken = "";
+          if (position === index) show(index + 1);
+        },
+        { once: true },
+      );
+    });
+
+    const api = {
+      get index() {
+        return index;
+      },
+      get count() {
+        return slides.length;
+      },
+      show,
+      hold(reason) {
+        if (paused.has(reason)) return;
+        paused.add(reason);
+        schedule();
+      },
+      release(reason) {
+        if (paused.delete(reason)) schedule();
+      },
+      isHeld: (reason) => paused.has(reason),
+      destroy() {
+        window.clearTimeout(timer);
+        timer = null;
+        slideshows.delete(api);
+      },
+    };
+
+    // Gambar kedua ikut lazy-load agar pergantian pertama tidak kosong.
+    load(1);
+    slideshows.add(api);
+    schedule();
+    return api;
+  };
+
+  // Satu listener global untuk tab tersembunyi dan perubahan reduced motion.
+  document.addEventListener("visibilitychange", () => {
+    slideshows.forEach((slideshow) =>
+      document.hidden ? slideshow.hold("tab") : slideshow.release("tab"),
+    );
+  });
+  reducedMotionQuery?.addEventListener?.("change", (event) => {
+    slideshows.forEach((slideshow) =>
+      event.matches ? slideshow.hold("motion") : slideshow.release("motion"),
+    );
+  });
+
+  // Autoplay card hanya berjalan saat card cukup terlihat di viewport.
+  const cardSlideshows = new WeakMap();
+  const cardSlideObserver =
+    "IntersectionObserver" in window
+      ? new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              const slideshow = cardSlideshows.get(entry.target);
+              if (!slideshow) return;
+              if (entry.isIntersecting) slideshow.release("offscreen");
+              else slideshow.hold("offscreen");
+            });
+          },
+          { threshold: 0.4 },
+        )
+      : null;
+
   const createProjectCard = (project, index) => {
     const title = escapeHtml(project.title || "Untitled project");
     const category = escapeHtml(project.category || "Project");
     const description = escapeHtml(project.description || "");
     const context = project.context ? escapeHtml(project.context) : "";
     const role = project.role ? escapeHtml(project.role) : "";
-    const imageSource =
-      typeof project.image === "string" && project.image.trim() !== ""
-        ? project.image
-        : null;
-    const imageAlt = escapeHtml(
-      project.imageAlt || `Preview of ${project.title || "project"}`,
-    );
     const techStack = Array.isArray(project.techStack)
       ? project.techStack.filter(
           (technology) =>
@@ -214,7 +353,7 @@
     const demoUrl = safeUrl(project.demoUrl);
     const repoUrl = safeUrl(project.repoUrl);
     const projectIndex = String(index + 1).padStart(2, "0");
-    const screenshotCount = getProjectImages(project).length;
+    const images = getProjectImages(project);
 
     const actionLinks = [
       demoUrl
@@ -249,24 +388,11 @@
 
     // Screenshot ditampilkan utuh di atas; teks tidak lagi menutupi gambar.
     card.innerHTML = `
-      <div class="project-media relative aspect-[2/1] overflow-hidden border-b border-white/10 bg-slate-950">
-        ${
-          imageSource
-            ? `<img
-                src="${escapeHtml(imageSource)}"
-                alt="${imageAlt}"
-                width="1600"
-                height="800"
-                loading="lazy"
-                decoding="async"
-                data-thumb-img
-                class="absolute inset-0 h-full w-full object-cover object-top transition duration-700 ease-out group-hover:scale-[1.03]"
-              />`
-            : ""
-        }
+      <div class="project-media relative aspect-[2/1] overflow-hidden border-b border-white/10 bg-slate-950" data-slides>
+        ${slidesMarkup(images)}
         <div
           data-thumb-fallback
-          class="${imageSource ? "hidden" : "flex"} absolute inset-0 items-center justify-center bg-brand-950 text-brand-300"
+          class="${images.length ? "hidden" : "flex"} absolute inset-0 items-center justify-center bg-brand-950 text-brand-300"
           aria-hidden="true"
         >
           ${imageFallbackIcon}
@@ -277,8 +403,11 @@
           <span class="project-index" aria-hidden="true">${projectIndex}</span>
         </div>
         ${
-          screenshotCount > 1
-            ? `<span class="project-shots">${screenshotCount} screenshots</span>`
+          images.length > 1
+            ? `<div class="project-dots" aria-hidden="true">
+                ${images.map((_, position) => `<span class="project-dot${position === 0 ? " is-active" : ""}"></span>`).join("")}
+              </div>
+              <span class="sr-only">${images.length} screenshots, shown as a slideshow.</span>`
             : ""
         }
       </div>
@@ -326,21 +455,35 @@
       </div>
     `;
 
-    // Jika gambar gagal dimuat, tampilkan placeholder tanpa teks rusak.
-    const image = card.querySelector("[data-thumb-img]");
+    // Jika semua gambar gagal dimuat, tampilkan placeholder tanpa teks rusak.
     const fallback = card.querySelector("[data-thumb-fallback]");
+    const dots = Array.from(card.querySelectorAll(".project-dot"));
+    const slideshow = createSlideshow(card.querySelector("[data-slides]"), {
+      holds: [
+        ...(cardSlideObserver ? ["offscreen"] : []),
+        ...(prefersReducedMotion ? ["motion"] : []),
+      ],
+      onChange: (active) =>
+        dots.forEach((dot, position) =>
+          dot.classList.toggle("is-active", position === active),
+        ),
+      onEmpty: () => {
+        fallback?.classList.remove("hidden");
+        fallback?.classList.add("flex");
+      },
+    });
 
-    if (image && fallback) {
-      const showFallback = () => {
-        image.classList.add("hidden");
-        fallback.classList.remove("hidden");
-        fallback.classList.add("flex");
-      };
-
-      image.addEventListener("error", showFallback, { once: true });
-
-      // Kasus gambar sudah gagal dimuat sebelum listener terpasang.
-      if (image.complete && image.naturalWidth === 0) showFallback();
+    if (slideshow.count > 1) {
+      cardSlideshows.set(card, slideshow);
+      cardSlideObserver?.observe(card);
+      card.addEventListener("pointerenter", (event) => {
+        if (event.pointerType !== "touch") slideshow.hold("hover");
+      });
+      card.addEventListener("pointerleave", () => slideshow.release("hover"));
+      card.addEventListener("focusin", () => slideshow.hold("focus"));
+      card.addEventListener("focusout", (event) => {
+        if (!card.contains(event.relatedTarget)) slideshow.release("focus");
+      });
     }
 
     return card;
@@ -832,8 +975,151 @@
   const textValue = (value) =>
     typeof value === "string" && value.trim() !== "" ? value.trim() : "";
 
+  // Galeri dialog yang sedang tampil (dipakai lightbox).
+  let dialogGallery = null;
+
+  const lightbox = document.querySelector("#lightbox");
+  const lightboxImage = lightbox?.querySelector("[data-lightbox-img]");
+  const lightboxCaption = lightbox?.querySelector("[data-lightbox-caption]");
+  const lightboxCounter = lightbox?.querySelector("[data-lightbox-counter]");
+  let lightboxOpener = null;
+
+  const renderLightbox = () => {
+    if (!dialogGallery || !lightboxImage) return;
+    const { images, slideshow } = dialogGallery;
+    const image = images[slideshow.index];
+    if (!image) return;
+    lightboxImage.src = image.src;
+    lightboxImage.alt = image.alt;
+    if (lightboxCaption) lightboxCaption.textContent = image.alt;
+    if (lightboxCounter) {
+      lightboxCounter.textContent =
+        images.length > 1 ? `${slideshow.index + 1} / ${images.length}` : "";
+    }
+    lightbox.classList.toggle("is-single", images.length < 2);
+  };
+
+  const openLightbox = (opener) => {
+    if (!lightbox || !dialogGallery || typeof lightbox.showModal !== "function") return;
+    lightboxOpener = opener;
+    dialogGallery.slideshow.hold("lightbox");
+    renderLightbox();
+    lightbox.showModal();
+    lightbox.querySelector("[data-lightbox-close]")?.focus({ preventScroll: true });
+  };
+
+  if (lightbox) {
+    lightbox
+      .querySelector("[data-lightbox-close]")
+      ?.addEventListener("click", () => lightbox.close());
+    lightbox
+      .querySelector("[data-lightbox-prev]")
+      ?.addEventListener("click", () => dialogGallery?.go(dialogGallery.slideshow.index - 1));
+    lightbox
+      .querySelector("[data-lightbox-next]")
+      ?.addEventListener("click", () => dialogGallery?.go(dialogGallery.slideshow.index + 1));
+    // Klik area gelap di luar gambar menutup lightbox.
+    lightbox.addEventListener("click", (event) => {
+      if (event.target === lightbox || event.target.matches?.("[data-lightbox-stage]")) {
+        lightbox.close();
+      }
+    });
+    lightbox.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft") dialogGallery?.go(dialogGallery.slideshow.index - 1);
+      if (event.key === "ArrowRight") dialogGallery?.go(dialogGallery.slideshow.index + 1);
+    });
+    lightbox.addEventListener("close", () => {
+      dialogGallery?.slideshow.release("lightbox");
+      const opener = lightboxOpener;
+      lightboxOpener = null;
+      if (opener instanceof HTMLElement && opener.isConnected) {
+        opener.focus({ preventScroll: true });
+      }
+    });
+  }
+
+  /** Kontrol galeri dialog: prev/next, dot, thumbnail, play/pause, keyboard. */
+  const initDialogGallery = (root, images, onEmpty) => {
+    if (!root) return null;
+    const counter = root.querySelector("[data-gallery-counter]");
+    const toggle = root.querySelector("[data-gallery-toggle]");
+    const pickers = Array.from(
+      root.querySelectorAll("[data-gallery-dot], [data-gallery-index]"),
+    );
+
+    const slideshow = createSlideshow(root.querySelector("[data-gallery-frame]"), {
+      // Reduced motion: mulai dalam keadaan pause; pengguna boleh memutar manual.
+      holds: prefersReducedMotion ? ["motion"] : [],
+      onEmpty,
+      onChange: (active) => {
+        if (counter) counter.textContent = `${active + 1} / ${images.length}`;
+        pickers.forEach((picker) => {
+          const position = Number(picker.dataset.galleryDot ?? picker.dataset.galleryIndex);
+          picker.setAttribute("aria-current", String(position === active));
+        });
+        if (lightbox?.open) renderLightbox();
+      },
+    });
+
+    const isPaused = () => slideshow.isHeld("user") || slideshow.isHeld("motion");
+    const syncToggle = () => {
+      if (!toggle) return;
+      const paused = isPaused();
+      toggle.setAttribute("aria-label", paused ? "Play slideshow" : "Pause slideshow");
+      toggle.dataset.state = paused ? "paused" : "playing";
+    };
+
+    // Interaksi manual menghentikan autoplay sampai pengguna menekan Play.
+    const go = (target) => {
+      counter?.setAttribute("aria-live", "polite");
+      slideshow.hold("user");
+      syncToggle();
+      slideshow.show(target);
+    };
+
+    root
+      .querySelector("[data-gallery-prev]")
+      ?.addEventListener("click", () => go(slideshow.index - 1));
+    root
+      .querySelector("[data-gallery-next]")
+      ?.addEventListener("click", () => go(slideshow.index + 1));
+    pickers.forEach((picker) =>
+      picker.addEventListener("click", () =>
+        go(Number(picker.dataset.galleryDot ?? picker.dataset.galleryIndex)),
+      ),
+    );
+    toggle?.addEventListener("click", () => {
+      if (isPaused()) {
+        // Autoplay tidak diumumkan pembaca layar setiap pergantian.
+        counter?.setAttribute("aria-live", "off");
+        slideshow.release("motion");
+        slideshow.release("user");
+      } else {
+        slideshow.hold("user");
+      }
+      syncToggle();
+    });
+    root.addEventListener("keydown", (event) => {
+      if (slideshow.count < 2) return;
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        go(slideshow.index - 1);
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        go(slideshow.index + 1);
+      }
+    });
+    const zoom = root.querySelector("[data-gallery-zoom]");
+    zoom?.addEventListener("click", () => openLightbox(zoom));
+
+    syncToggle();
+    return { images, slideshow, go, destroy: () => slideshow.destroy() };
+  };
+
   const renderProjectDialog = (project, index, total) => {
     if (!dialogContent) return;
+    dialogGallery?.destroy();
+    dialogGallery = null;
 
     const details =
       project.details &&
@@ -869,35 +1155,57 @@
     const sectionLabel = (id, text) =>
       `<h3 id="${id}" class="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-300">${text}</h3>`;
 
+    const multiple = images.length > 1;
+    const chevron = (d) =>
+      `<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="${d}" /></svg>`;
+
     const imageBlock = `
-      <div class="project-gallery">
-        <div class="relative aspect-[2/1] w-full overflow-hidden bg-slate-950">
-          ${
-            images.length
-              ? `<img
-                  src="${escapeHtml(images[0].src)}"
-                  alt="${escapeHtml(images[0].alt)}"
-                  width="1600"
-                  height="800"
-                  decoding="async"
-                  data-dialog-img
-                  class="h-full w-full object-cover object-top"
-                />`
-              : ""
-          }
+      <div class="project-gallery" data-gallery>
+        <div class="relative aspect-[2/1] w-full overflow-hidden bg-slate-950" data-gallery-frame>
+          ${slidesMarkup(images, { eager: true })}
           <div
             data-dialog-fallback
             class="${images.length ? "hidden" : "flex"} absolute inset-0 items-center justify-center bg-brand-950 text-brand-300"
             aria-hidden="true"
           >${imageFallbackIcon}</div>
           ${
-            images.length > 1
-              ? `<p class="project-gallery-counter" aria-live="polite" data-gallery-counter>1 / ${images.length}</p>`
+            images.length
+              ? `<button type="button" class="project-gallery-zoom" data-gallery-zoom aria-label="Open screenshot in fullscreen view" aria-haspopup="dialog">
+                  <span class="project-gallery-zoom-hint" aria-hidden="true">
+                    ${chevron("M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5").replace("h-5 w-5", "h-3.5 w-3.5")}
+                    Fullscreen
+                  </span>
+                </button>`
+              : ""
+          }
+          ${
+            multiple
+              ? `<button type="button" class="gallery-nav gallery-nav-prev" data-gallery-prev aria-label="Previous screenshot">${chevron("m15 6-6 6 6 6")}</button>
+                <button type="button" class="gallery-nav gallery-nav-next" data-gallery-next aria-label="Next screenshot">${chevron("m9 6 6 6-6 6")}</button>`
               : ""
           }
         </div>
         ${
-          images.length > 1
+          multiple
+            ? `<div class="project-gallery-bar">
+                <button type="button" class="gallery-toggle" data-gallery-toggle aria-label="Pause slideshow">
+                  <svg class="gallery-icon-pause h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
+                  <svg class="gallery-icon-play h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" /></svg>
+                </button>
+                <div class="gallery-dots" role="group" aria-label="Choose screenshot">
+                  ${images
+                    .map(
+                      (image, imageIndex) =>
+                        `<button type="button" class="gallery-dot" data-gallery-dot="${imageIndex}" aria-label="Show screenshot ${imageIndex + 1} of ${images.length}" aria-current="${imageIndex === 0}"></button>`,
+                    )
+                    .join("")}
+                </div>
+                <p class="project-gallery-counter" data-gallery-counter aria-live="off">1 / ${images.length}</p>
+              </div>`
+            : ""
+        }
+        ${
+          images.length > 2
             ? `<ul class="project-gallery-thumbs" aria-label="Project screenshots">
                 ${images
                   .map(
@@ -907,9 +1215,9 @@
                         class="project-gallery-thumb"
                         data-gallery-index="${imageIndex}"
                         aria-label="Show screenshot ${imageIndex + 1}: ${escapeHtml(image.alt)}"
-                        aria-pressed="${imageIndex === 0}"
+                        aria-current="${imageIndex === 0}"
                       >
-                        <img src="${escapeHtml(image.src)}" alt="" width="160" height="90" loading="lazy" decoding="async" />
+                        <img src="${escapeHtml(image.src)}" alt="" width="160" height="80" loading="lazy" decoding="async" />
                       </button>
                     </li>`,
                   )
@@ -1028,38 +1336,12 @@
       </div>
     `;
 
-    // Placeholder juga dipakai jika file gambar dialog gagal dimuat.
-    const dialogImage = dialogContent.querySelector("[data-dialog-img]");
+    // Placeholder dipakai jika semua gambar dialog gagal dimuat.
+    const galleryRoot = dialogContent.querySelector("[data-gallery]");
     const dialogFallback = dialogContent.querySelector("[data-dialog-fallback]");
-    if (dialogImage && dialogFallback) {
-      const showDialogFallback = () => {
-        dialogImage.classList.add("hidden");
-        dialogFallback.classList.remove("hidden");
-        dialogFallback.classList.add("flex");
-      };
-
-      dialogImage.addEventListener("error", showDialogFallback, { once: true });
-      if (dialogImage.complete && dialogImage.naturalWidth === 0) {
-        showDialogFallback();
-      }
-    }
-
-    // Galeri: thumbnail mengganti gambar utama tanpa membuka dialog baru.
-    const counter = dialogContent.querySelector("[data-gallery-counter]");
-    const thumbs = dialogContent.querySelectorAll("[data-gallery-index]");
-    thumbs.forEach((thumb) => {
-      thumb.addEventListener("click", () => {
-        const image = images[Number(thumb.dataset.galleryIndex)];
-        if (!image || !dialogImage) return;
-        dialogImage.src = image.src;
-        dialogImage.alt = image.alt;
-        thumbs.forEach((other) =>
-          other.setAttribute("aria-pressed", String(other === thumb)),
-        );
-        if (counter) {
-          counter.textContent = `${Number(thumb.dataset.galleryIndex) + 1} / ${images.length}`;
-        }
-      });
+    dialogGallery = initDialogGallery(galleryRoot, images, () => {
+      dialogFallback?.classList.remove("hidden");
+      dialogFallback?.classList.add("flex");
     });
 
     if (dialogScroll) dialogScroll.scrollTop = 0;
@@ -1130,6 +1412,8 @@
 
     projectDialog.addEventListener("close", () => {
       isDialogClosing = false;
+      dialogGallery?.destroy();
+      dialogGallery = null;
       if (dialogCloseTimer !== null) {
         window.clearTimeout(dialogCloseTimer);
         dialogCloseTimer = null;
@@ -1158,7 +1442,7 @@
       ).filter((element) => element.getClientRects().length > 0);
 
     document.addEventListener("keydown", (event) => {
-      if (!projectDialog.open || event.key !== "Tab") return;
+      if (!projectDialog.open || event.key !== "Tab" || lightbox?.open) return;
 
       const focusable = getDialogFocusableElements();
       if (!focusable.length) {

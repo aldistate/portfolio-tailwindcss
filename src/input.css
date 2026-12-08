@@ -342,8 +342,52 @@
     opacity: 0.6;
   }
 
-  .project-shots {
-    @apply absolute bottom-3 right-4 rounded-full border border-white/15 bg-slate-950/70 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-200 backdrop-blur-sm;
+  /* Layer slideshow: crossfade lewat opacity, rasio dijaga frame induk. */
+  .project-slide {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    object-position: top;
+    opacity: 0;
+    /* Sembunyikan teks alt selama gambar berikutnya belum termuat. */
+    color: transparent;
+    transition:
+      opacity 900ms ease,
+      scale 700ms var(--ease-out-soft);
+  }
+
+  .project-slide.is-active {
+    opacity: 1;
+  }
+
+  .project-card:hover .project-slide {
+    scale: 1.03;
+  }
+
+  /* Indikator slideshow card: dekoratif, tidak bisa diklik. */
+  .project-dots {
+    @apply absolute bottom-3 right-4 flex items-center gap-1.5 rounded-full border border-white/10 bg-slate-950/60 px-2.5 py-1.5 backdrop-blur-sm;
+  }
+
+  .project-dot {
+    @apply block h-1.5 w-1.5 rounded-full bg-white/30;
+    transition:
+      width 300ms ease,
+      background-color 300ms ease;
+  }
+
+  .project-dot.is-active {
+    @apply w-4 bg-brand-300;
+  }
+
+  .skill-tag {
+    @apply rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400;
+  }
+
+  .skill-group-label {
+    @apply text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-300;
   }
 
   .project-group-label {
@@ -1615,8 +1659,102 @@ body.menu-open .menu-launcher::after {
 }
 
 /* Galeri screenshot di dialog detail. */
+.project-gallery-zoom {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  cursor: zoom-in;
+}
+
+.project-gallery-zoom:focus-visible {
+  outline-offset: -4px;
+}
+
+.project-gallery-zoom-hint {
+  @apply absolute bottom-3 left-4 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-slate-950/75 px-2.5 py-1 text-[11px] font-semibold text-slate-200 opacity-0 backdrop-blur-sm;
+  transition: opacity var(--duration-fast) ease;
+}
+
+.project-gallery-zoom:hover .project-gallery-zoom-hint,
+.project-gallery-zoom:focus-visible .project-gallery-zoom-hint {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .project-gallery-zoom-hint {
+    opacity: 1;
+  }
+}
+
+.gallery-nav {
+  @apply absolute top-1/2 z-[2] inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-slate-950/70 text-white backdrop-blur-sm;
+  transition:
+    background-color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease;
+}
+
+.gallery-nav:hover {
+  @apply border-brand-400 bg-slate-950;
+}
+
+.gallery-nav-prev {
+  left: 0.75rem;
+}
+
+.gallery-nav-next {
+  right: 0.75rem;
+}
+
+.project-gallery-bar {
+  @apply flex items-center gap-3 border-b border-white/10 bg-slate-950/60 px-4 py-2.5 sm:px-6;
+}
+
+.gallery-toggle {
+  @apply inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/15 text-slate-200;
+  transition: border-color var(--duration-fast) ease;
+}
+
+.gallery-toggle:hover {
+  @apply border-brand-400 text-white;
+}
+
+.gallery-toggle .gallery-icon-play,
+.gallery-toggle[data-state="paused"] .gallery-icon-pause {
+  display: none;
+}
+
+.gallery-toggle[data-state="paused"] .gallery-icon-play {
+  display: block;
+}
+
+.gallery-dots {
+  @apply flex flex-1 items-center gap-1;
+}
+
+/* Area klik 24px, titik visual kecil di dalamnya. */
+.gallery-dot {
+  @apply relative h-6 w-6 rounded-full;
+}
+
+.gallery-dot::before {
+  content: "";
+  @apply absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/30;
+  transition:
+    width 300ms ease,
+    background-color 300ms ease;
+}
+
+.gallery-dot:hover::before {
+  @apply bg-white/60;
+}
+
+.gallery-dot[aria-current="true"]::before {
+  @apply w-4 bg-brand-300;
+}
+
 .project-gallery-counter {
-  @apply absolute bottom-3 right-4 rounded-full border border-white/15 bg-slate-950/75 px-2.5 py-1 text-[11px] font-semibold tabular-nums text-slate-200 backdrop-blur-sm;
+  @apply shrink-0 text-[11px] font-semibold tabular-nums text-slate-400;
 }
 
 .project-gallery-thumbs {
@@ -1637,8 +1775,122 @@ body.menu-open .menu-launcher::after {
 }
 
 .project-gallery-thumb:hover,
-.project-gallery-thumb[aria-pressed="true"] {
+.project-gallery-thumb[aria-current="true"] {
   @apply border-brand-400 opacity-100;
+}
+
+/* Lightbox screenshot (dialog native kedua di atas dialog project). */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #e2e8f0;
+  overflow: hidden;
+}
+
+.lightbox::backdrop {
+  background-color: rgba(2, 6, 23, 0.94);
+  animation: project-backdrop-in 200ms ease both;
+}
+
+.lightbox-stage {
+  display: flex;
+  height: 100%;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  padding: 4.5rem 1rem 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .lightbox-stage {
+    padding: 4.5rem 5rem 2rem;
+  }
+}
+
+.lightbox-figure {
+  display: flex;
+  max-height: 100%;
+  max-width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  animation: project-backdrop-in 240ms ease both;
+}
+
+.lightbox-img {
+  max-height: calc(100dvh - 9rem);
+  max-width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  object-fit: contain;
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.9);
+}
+
+.lightbox-caption {
+  @apply flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-xs text-slate-300;
+}
+
+.lightbox-counter {
+  @apply font-semibold tabular-nums text-brand-300;
+}
+
+.lightbox-btn {
+  @apply absolute inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-slate-900/80 text-white backdrop-blur-sm;
+  transition:
+    background-color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease;
+}
+
+.lightbox-btn:hover {
+  @apply border-brand-400 bg-slate-950;
+}
+
+.lightbox-close {
+  right: 1rem;
+  top: 1rem;
+}
+
+.lightbox-prev,
+.lightbox-next {
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.lightbox-prev {
+  left: 1rem;
+}
+
+.lightbox-next {
+  right: 1rem;
+}
+
+/* Mobile: tombol navigasi pindah ke bawah agar tidak menutupi gambar. */
+@media (max-width: 767px) {
+  .lightbox-prev,
+  .lightbox-next {
+    top: auto;
+    bottom: 1rem;
+    translate: none;
+  }
+
+  .lightbox-stage {
+    padding-bottom: 4.5rem;
+  }
+}
+
+.lightbox.is-single .lightbox-prev,
+.lightbox.is-single .lightbox-next {
+  display: none;
 }
 
 /* Scroll dikunci saat overlay/dialog terbuka tanpa menghilangkan posisi. */
