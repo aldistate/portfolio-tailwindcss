@@ -15,14 +15,10 @@
     <meta name="color-scheme" content="dark" />
     <meta name="robots" content="index, follow" />
 
-    <!-- Open Graph / social preview (gambar 1200x630: img/og-image.png).
-         PERLU DIISI setelah domain publik pasti, mis. https://domain-anda/:
-         1. Aktifkan og:url dan link canonical di bawah.
-         2. Ganti "./img/og-image.png" pada og:image & twitter:image menjadi
-            URL absolut (https://domain-anda/img/og-image.png). WhatsApp,
-            LinkedIn, dan Telegram membutuhkan URL absolut untuk preview. -->
-    <!-- <meta property="og:url" content="https://domain-anda/" /> -->
-    <!-- <link rel="canonical" href="https://domain-anda/" /> -->
+    <!-- Open Graph / social preview. Gambar 1200x630: img/og-image.png.
+         Crawler (WhatsApp, LinkedIn, Telegram) membutuhkan URL absolut. -->
+    <link rel="canonical" href="https://aldiputranawasta.netlify.app/" />
+    <meta property="og:url" content="https://aldiputranawasta.netlify.app/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Aldi Putra Nawasta" />
     <meta
@@ -33,7 +29,7 @@
       property="og:description"
       content="Laravel back-end developer building RESTful APIs, database-driven systems, and payment integrations."
     />
-    <meta property="og:image" content="./img/og-image.png" />
+    <meta property="og:image" content="https://aldiputranawasta.netlify.app/img/og-image.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -51,7 +47,7 @@
       name="twitter:description"
       content="Laravel back-end developer building RESTful APIs, database-driven systems, and payment integrations."
     />
-    <meta name="twitter:image" content="./img/og-image.png" />
+    <meta name="twitter:image" content="https://aldiputranawasta.netlify.app/img/og-image.png" />
     <meta
       name="twitter:image:alt"
       content="Aldi Putra Nawasta, Laravel Back-End Developer, with screenshots of backend projects"
@@ -71,6 +67,7 @@
         "@context": "https://schema.org",
         "@type": "Person",
         "name": "Aldi Putra Nawasta",
+        "url": "https://aldiputranawasta.netlify.app/",
         "jobTitle": "Laravel Back-End Developer",
         "description": "Laravel back-end developer building RESTful APIs, database-driven systems, and payment integrations.",
         "email": "mailto:aldi.putra.nawasta@gmail.com",
