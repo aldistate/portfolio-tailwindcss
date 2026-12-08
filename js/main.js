@@ -174,6 +174,24 @@
     </svg>
   `;
 
+  /**
+   * Gambar utama + gallery, tanpa duplikat dan tanpa entri kosong.
+   * Hasil: [{ src, alt }], gambar utama selalu di posisi pertama.
+   */
+  const getProjectImages = (project) => {
+    const images = [];
+    const add = (src, alt) => {
+      if (typeof src !== "string" || src.trim() === "") return;
+      if (images.some((image) => image.src === src)) return;
+      images.push({ src, alt: alt || `Screenshot of ${project.title || "project"}` });
+    };
+    add(project.image, project.imageAlt);
+    if (Array.isArray(project.gallery)) {
+      project.gallery.forEach((item) => item && add(item.src, item.alt));
+    }
+    return images;
+  };
+
   const createProjectCard = (project, index) => {
     const title = escapeHtml(project.title || "Untitled project");
     const category = escapeHtml(project.category || "Project");
@@ -196,6 +214,7 @@
     const demoUrl = safeUrl(project.demoUrl);
     const repoUrl = safeUrl(project.repoUrl);
     const projectIndex = String(index + 1).padStart(2, "0");
+    const screenshotCount = getProjectImages(project).length;
 
     const actionLinks = [
       demoUrl
@@ -221,26 +240,27 @@
 
     const card = document.createElement("article");
     card.className =
-      "project-card group relative flex h-full min-h-[26rem] flex-col overflow-hidden rounded-3xl border border-slate-800 bg-slate-900 shadow-card";
+      "project-card group relative flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-900/70 shadow-card";
     card.dataset.tilt = "";
     card.dataset.projectCard = "";
     card.dataset.projectIndex = String(index);
     card.dataset.cursor = "project";
     card.dataset.cursorLabel = "View details";
 
+    // Screenshot ditampilkan utuh di atas; teks tidak lagi menutupi gambar.
     card.innerHTML = `
-      <div class="absolute inset-0 overflow-hidden bg-slate-900">
+      <div class="project-media relative aspect-[2/1] overflow-hidden border-b border-white/10 bg-slate-950">
         ${
           imageSource
             ? `<img
                 src="${escapeHtml(imageSource)}"
                 alt="${imageAlt}"
-                width="1200"
-                height="750"
+                width="1600"
+                height="800"
                 loading="lazy"
                 decoding="async"
                 data-thumb-img
-                class="absolute inset-0 h-full w-full object-cover object-top transition duration-700 ease-out group-hover:scale-[1.04]"
+                class="absolute inset-0 h-full w-full object-cover object-top transition duration-700 ease-out group-hover:scale-[1.03]"
               />`
             : ""
         }
@@ -251,36 +271,42 @@
         >
           ${imageFallbackIcon}
         </div>
-        <div class="project-card-shade" aria-hidden="true"></div>
-      </div>
-
-      <div class="relative z-10 flex flex-1 flex-col justify-between p-6 sm:p-7">
-        <div class="flex items-start justify-between gap-4">
+        <div class="project-media-shade" aria-hidden="true"></div>
+        <div class="absolute inset-x-4 top-4 flex items-start justify-between gap-4">
           <span class="project-category">${category}</span>
           <span class="project-index" aria-hidden="true">${projectIndex}</span>
         </div>
+        ${
+          screenshotCount > 1
+            ? `<span class="project-shots">${screenshotCount} screenshots</span>`
+            : ""
+        }
+      </div>
 
-        <div class="mt-16">
+      <div class="relative flex flex-1 flex-col p-6 sm:p-7">
+        <div>
           ${
             context
               ? `<p class="project-context">${context}</p>`
               : ""
           }
-          <h3 class="mt-2 text-2xl font-semibold tracking-tight text-white">
+          <h3 class="mt-2 text-xl font-semibold tracking-tight text-white sm:text-2xl">
             ${title}
           </h3>
           ${
             description
-              ? `<p class="project-card-description mt-3 text-sm leading-6 text-slate-200">${description}</p>`
+              ? `<p class="project-card-description mt-3 text-sm leading-6 text-slate-400">${description}</p>`
               : ""
           }
           ${
             role
-              ? `<p class="mt-2 text-xs font-medium text-slate-300">Role: ${role}</p>`
+              ? `<p class="project-role mt-4"><span class="sr-only">Contribution role: </span>${role}</p>`
               : ""
           }
           ${techList}
-          <div class="mt-6 flex flex-wrap items-center gap-4">
+        </div>
+        <div class="mt-auto pt-6">
+          <div class="flex flex-wrap items-center gap-4">
             <button
               type="button"
               class="project-detail-trigger"
@@ -329,34 +355,54 @@
         : [];
 
     // Urutan mengikuti array. Project dengan published: false disembunyikan.
-    const visibleProjects = allProjects.filter(
+    // Featured tampil lebih dulu; index card berlanjut ke grup "Earlier work".
+    const published = allProjects.filter(
       (project) => project && project.published !== false,
     );
+    const featured = published.filter((project) => project.featured === true);
+    const earlier = published.filter((project) => project.featured !== true);
+    const visibleProjects = [...featured, ...earlier];
     renderedProjects = visibleProjects;
 
     if (projectCount) {
       projectCount.textContent = String(visibleProjects.length);
     }
 
-    if (visibleProjects.length > 0) {
+    const archive = document.querySelector("#project-archive");
+    const archiveGrid = document.querySelector("#project-archive-grid");
+
+    const renderGroup = (projects, grid, offset) => {
       const fragment = document.createDocumentFragment();
-      visibleProjects.forEach((project, index) => {
-        const card = createProjectCard(project, index);
+      projects.forEach((project, position) => {
+        const card = createProjectCard(project, offset + position);
 
         // Card baru otomatis ikut reveal fokus/blur dengan stagger.
         card.setAttribute("data-reveal", "focus");
         card.style.setProperty(
           "--reveal-delay",
-          `${index * MOTION.reveal.stagger}ms`,
+          `${position * MOTION.reveal.stagger}ms`,
         );
 
         fragment.appendChild(card);
       });
-      projectGrid.appendChild(fragment);
+      grid.appendChild(fragment);
+    };
+
+    if (visibleProjects.length > 0) {
+      // Tanpa grid arsip (atau tanpa project featured), semua masuk grid utama.
+      if (archiveGrid && featured.length > 0) {
+        renderGroup(featured, projectGrid, 0);
+        if (earlier.length > 0) {
+          renderGroup(earlier, archiveGrid, featured.length);
+          archive?.removeAttribute("hidden");
+        }
+      } else {
+        renderGroup(visibleProjects, projectGrid, 0);
+      }
     } else {
       const emptyState = document.createElement("p");
       emptyState.className =
-        "rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-sm text-slate-600 md:col-span-2 lg:col-span-3";
+        "rounded-2xl border border-dashed border-white/15 bg-white/5 p-8 text-center text-sm text-slate-400 md:col-span-2";
       emptyState.setAttribute("data-reveal", "");
       emptyState.textContent =
         "No projects are published yet. Add one in js/projects.js.";
@@ -366,11 +412,13 @@
 
   // Seluruh card bisa diklik; link demo/repository tetap berjalan normal.
   // Tombol "Explore project" adalah kontrol keyboard yang eksplisit.
-  projectGrid?.addEventListener("click", (event) => {
+  // Didelegasikan di section agar card "Earlier work" ikut tertangani.
+  const projectSection = document.querySelector("#projects");
+  projectSection?.addEventListener("click", (event) => {
     if (!(event.target instanceof Element)) return;
 
     const card = event.target.closest("[data-project-card]");
-    if (!card || !projectGrid.contains(card)) return;
+    if (!card || !projectSection.contains(card)) return;
 
     // Jangan buka dialog saat pengunjung mengklik link keluar.
     if (event.target.closest("a[href]")) return;
@@ -811,87 +859,122 @@
       : [];
     const demoUrl = safeUrl(project.demoUrl);
     const repoUrl = safeUrl(project.repoUrl);
-    const imageSource =
-      typeof project.image === "string" && project.image.trim() !== ""
-        ? project.image
-        : null;
-    const imageAlt = escapeHtml(
-      project.imageAlt || `Preview of ${titleText}`,
-    );
+    const images = getProjectImages(project);
+    const highlights = Array.isArray(details.highlights)
+      ? details.highlights.map((item) => textValue(item)).filter(Boolean)
+      : [];
     const projectNumber = String(index + 1).padStart(2, "0");
     const projectTotal = String(total).padStart(2, "0");
 
+    const sectionLabel = (id, text) =>
+      `<h3 id="${id}" class="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-300">${text}</h3>`;
+
     const imageBlock = `
-      <div class="relative aspect-[16/9] w-full overflow-hidden bg-slate-100">
+      <div class="project-gallery">
+        <div class="relative aspect-[2/1] w-full overflow-hidden bg-slate-950">
+          ${
+            images.length
+              ? `<img
+                  src="${escapeHtml(images[0].src)}"
+                  alt="${escapeHtml(images[0].alt)}"
+                  width="1600"
+                  height="800"
+                  decoding="async"
+                  data-dialog-img
+                  class="h-full w-full object-cover object-top"
+                />`
+              : ""
+          }
+          <div
+            data-dialog-fallback
+            class="${images.length ? "hidden" : "flex"} absolute inset-0 items-center justify-center bg-brand-950 text-brand-300"
+            aria-hidden="true"
+          >${imageFallbackIcon}</div>
+          ${
+            images.length > 1
+              ? `<p class="project-gallery-counter" aria-live="polite" data-gallery-counter>1 / ${images.length}</p>`
+              : ""
+          }
+        </div>
         ${
-          imageSource
-            ? `<img
-                src="${escapeHtml(imageSource)}"
-                alt="${imageAlt}"
-                width="1200"
-                height="750"
-                decoding="async"
-                data-dialog-img
-                class="h-full w-full object-cover object-top"
-              />`
+          images.length > 1
+            ? `<ul class="project-gallery-thumbs" aria-label="Project screenshots">
+                ${images
+                  .map(
+                    (image, imageIndex) => `<li>
+                      <button
+                        type="button"
+                        class="project-gallery-thumb"
+                        data-gallery-index="${imageIndex}"
+                        aria-label="Show screenshot ${imageIndex + 1}: ${escapeHtml(image.alt)}"
+                        aria-pressed="${imageIndex === 0}"
+                      >
+                        <img src="${escapeHtml(image.src)}" alt="" width="160" height="90" loading="lazy" decoding="async" />
+                      </button>
+                    </li>`,
+                  )
+                  .join("")}
+              </ul>`
             : ""
         }
-        <div
-          data-dialog-fallback
-          class="${imageSource ? "hidden" : "flex"} absolute inset-0 items-center justify-center bg-brand-50 text-brand-700"
-          aria-hidden="true"
-        >${imageFallbackIcon}</div>
-        <div class="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-900/35 to-transparent" aria-hidden="true"></div>
       </div>
     `;
 
-    const overviewBlock = overview
-      ? `<section aria-labelledby="project-detail-overview">
-          <h3 id="project-detail-overview" class="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-700">Overview</h3>
-          <p class="mt-3 whitespace-pre-line text-sm leading-7 text-slate-600">${escapeHtml(overview)}</p>
-        </section>`
-      : "";
+    const textSection = (id, label, text) =>
+      text
+        ? `<section aria-labelledby="${id}">
+            ${sectionLabel(id, label)}
+            <p class="mt-3 whitespace-pre-line text-sm leading-7 text-slate-300">${escapeHtml(text)}</p>
+          </section>`
+        : "";
 
-    const problemBlock = problem
-      ? `<section aria-labelledby="project-detail-problem">
-          <h3 id="project-detail-problem" class="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-700">The challenge</h3>
-          <p class="mt-3 whitespace-pre-line text-sm leading-7 text-slate-600">${escapeHtml(problem)}</p>
-        </section>`
-      : "";
+    const listSection = (id, label, items, icon) =>
+      items.length
+        ? `<section aria-labelledby="${id}">
+            ${sectionLabel(id, label)}
+            <ul class="mt-3 space-y-2.5 text-sm leading-6 text-slate-300">
+              ${items
+                .map(
+                  (item) => `<li class="flex gap-2.5">
+                    <svg class="mt-1 h-4 w-4 shrink-0 text-brand-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${icon}</svg>
+                    <span>${escapeHtml(item)}</span>
+                  </li>`,
+                )
+                .join("")}
+            </ul>
+          </section>`
+        : "";
 
-    const featuresBlock = features.length
-      ? `<section aria-labelledby="project-detail-features">
-          <h3 id="project-detail-features" class="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-700">Key features</h3>
-          <ul class="mt-3 space-y-2 text-sm leading-6 text-slate-600">
-            ${features
-              .map(
-                (feature) => `<li class="flex gap-2.5">
-                  <svg class="mt-1 h-4 w-4 shrink-0 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6" />
-                  </svg>
-                  <span>${escapeHtml(feature)}</span>
-                </li>`,
-              )
-              .join("")}
-          </ul>
-        </section>`
-      : "";
+    const overviewBlock = textSection("project-detail-overview", "Overview", overview);
+    const problemBlock = textSection("project-detail-problem", "Objective", problem);
+    const featuresBlock = listSection(
+      "project-detail-features",
+      "Key features",
+      features,
+      '<path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6" />',
+    );
+    const highlightsBlock = listSection(
+      "project-detail-highlights",
+      "Technical highlights",
+      highlights,
+      '<path stroke-linecap="round" stroke-linejoin="round" d="m8 9-4 3 4 3M16 9l4 3-4 3" />',
+    );
 
     const roleBlock = role
-      ? `<div class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-          <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">My role</p>
-          <p class="mt-2 text-sm font-medium text-slate-900">${escapeHtml(role)}</p>
+      ? `<div class="project-dialog-meta border-brand-400/30 bg-brand-400/10">
+          <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-brand-300">My contribution</p>
+          <p class="mt-2 text-sm leading-6 text-slate-100">${escapeHtml(role)}</p>
         </div>`
       : "";
 
     const techBlock = techStack.length
-      ? `<div class="rounded-2xl border border-slate-200 p-5">
-          <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Tech stack</p>
+      ? `<div class="project-dialog-meta">
+          <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">Tech stack</p>
           <ul class="mt-3 flex flex-wrap gap-2">
             ${techStack
               .map(
                 (technology) =>
-                  `<li class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-700">${escapeHtml(technology)}</li>`,
+                  `<li class="project-tech">${escapeHtml(technology)}</li>`,
               )
               .join("")}
           </ul>
@@ -900,17 +983,17 @@
 
     const linksBlock =
       demoUrl || repoUrl
-        ? `<div class="rounded-2xl border border-slate-200 p-5">
-            <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Project links</p>
+        ? `<div class="project-dialog-meta">
+            <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">Project links</p>
             <div class="mt-3 flex flex-wrap gap-2">
               ${
                 demoUrl
-                  ? `<a href="${escapeHtml(demoUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-full bg-brand-700 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-brand-800">Live demo ${externalLinkIcon}</a>`
+                  ? `<a href="${escapeHtml(demoUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary px-4 py-2.5 text-xs">Live demo ${externalLinkIcon}</a>`
                   : ""
               }
               ${
                 repoUrl
-                  ? `<a href="${escapeHtml(repoUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 transition-colors hover:border-slate-400 hover:bg-slate-100">Source code ${externalLinkIcon}</a>`
+                  ? `<a href="${escapeHtml(repoUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary px-4 py-2.5 text-xs">Source code ${externalLinkIcon}</a>`
                   : ""
               }
             </div>
@@ -922,22 +1005,23 @@
     dialogContent.innerHTML = `
       ${imageBlock}
       <div class="p-6 sm:p-8 lg:p-10">
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">
-          <span class="text-brand-700">Project ${projectNumber} / ${projectTotal}</span>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+          <span class="text-brand-300">Project ${projectNumber} / ${projectTotal}</span>
           <span aria-hidden="true">·</span>
           <span>${category}</span>
         </div>
-        <h2 id="project-dialog-title" class="mt-3 max-w-2xl text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">${title}</h2>
-        ${context ? `<p class="mt-2 text-sm font-medium text-slate-500">${context}</p>` : ""}
+        <h2 id="project-dialog-title" class="mt-3 max-w-2xl text-2xl font-bold tracking-tight text-white sm:text-4xl">${title}</h2>
+        ${context ? `<p class="mt-2 text-sm font-medium text-slate-400">${context}</p>` : ""}
         <div class="mt-7 grid gap-8 ${hasAside ? "lg:grid-cols-[minmax(0,1.55fr)_minmax(0,0.75fr)]" : ""}">
-          <div class="space-y-6">
+          <div class="space-y-7">
             ${overviewBlock}
             ${problemBlock}
             ${featuresBlock}
+            ${highlightsBlock}
           </div>
           ${
             hasAside
-              ? `<aside class="space-y-4" aria-label="Project metadata">${roleBlock}${techBlock}${linksBlock}</aside>`
+              ? `<aside class="space-y-4 lg:sticky lg:top-6 lg:self-start" aria-label="Project metadata">${roleBlock}${techBlock}${linksBlock}</aside>`
               : ""
           }
         </div>
@@ -959,6 +1043,24 @@
         showDialogFallback();
       }
     }
+
+    // Galeri: thumbnail mengganti gambar utama tanpa membuka dialog baru.
+    const counter = dialogContent.querySelector("[data-gallery-counter]");
+    const thumbs = dialogContent.querySelectorAll("[data-gallery-index]");
+    thumbs.forEach((thumb) => {
+      thumb.addEventListener("click", () => {
+        const image = images[Number(thumb.dataset.galleryIndex)];
+        if (!image || !dialogImage) return;
+        dialogImage.src = image.src;
+        dialogImage.alt = image.alt;
+        thumbs.forEach((other) =>
+          other.setAttribute("aria-pressed", String(other === thumb)),
+        );
+        if (counter) {
+          counter.textContent = `${Number(thumb.dataset.galleryIndex) + 1} / ${images.length}`;
+        }
+      });
+    });
 
     if (dialogScroll) dialogScroll.scrollTop = 0;
   };
@@ -1616,8 +1718,8 @@
   // ==================================================
   const typingTarget = document.querySelector("#typing");
   const roles = [
+    "Laravel Back-End Developer",
     "Backend Developer",
-    "Laravel Developer",
     "REST API Developer",
     "Payment Gateway Integration",
     "IT Supervisor",

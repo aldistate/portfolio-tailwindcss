@@ -21,6 +21,8 @@ module.exports = {
     },
     extend: {
       colors: {
+        // Tailwind 3.2 belum punya slate-950; dipakai sebagai warna dasar tema gelap.
+        slate: { 950: "#020617" },
         // Warna utama portofolio (teal).
         brand: {
           50: "#f0fdfa",
@@ -35,6 +37,10 @@ module.exports = {
           900: "#134e4a",
           950: "#042f2e",
         },
+      },
+      // Dipakai sebagai modifier warna, mis. border-white/15 (tidak ada di 3.2).
+      opacity: {
+        15: "0.15",
       },
       boxShadow: {
         card: "0 1px 2px 0 rgb(15 23 42 / 0.04), 0 8px 24px -16px rgb(15 23 42 / 0.12)",

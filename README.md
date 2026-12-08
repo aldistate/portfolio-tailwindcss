@@ -61,10 +61,12 @@ Semua data project berada di **`js/projects.js`**. Tidak perlu menyalin markup c
 | `image`       | Tidak | Path gambar, mis. `"./img/portfolio/4.png"`. `null` = pakai placeholder. |
 | `imageAlt`    | Tidak | Deskripsi gambar untuk aksesibilitas.                                   |
 | `context`     | Tidak | Konteks project, mis. `"Final project · Bootcamp"`.                     |
-| `role`        | Tidak | Peran/kontribusi Anda, mis. `"Backend developer"`.                      |
+| `role`        | Tidak | Peran/kontribusi Anda, mis. `"Backend developer"`. Tampil sebagai badge di card. |
 | `demoUrl`     | Tidak | URL demo. Gunakan `null` jika belum ada.                                |
 | `repoUrl`     | Tidak | URL repository publik. Gunakan `null` jika tidak dipublikasikan.        |
 | `published`   | Tidak | `false` untuk menyembunyikan project. Default `true`.                   |
+| `featured`    | Tidak | `true` = card besar di grup "Featured work"; lainnya masuk "Earlier work". |
+| `gallery`     | Tidak | Screenshot tambahan untuk dialog: `[{ src, alt }]`. `image` selalu jadi gambar pertama. |
 | `details`     | Tidak | Object info tambahan untuk dialog detail (lihat di bawah).              |
 
 ### Detail Project Dialog
@@ -80,13 +82,16 @@ details: {
     "Fitur utama yang benar-benar tersedia",
     "Fitur utama lainnya",
   ],
+  highlights: [
+    "Catatan teknis: arsitektur, keamanan, integrasi",
+  ],
 }
 ```
 
 - Semua sub-field `details` opsional.
 - `overview` kosong akan memakai `description`.
 - `details.role` kosong akan memakai field `role` lama.
-- `problem` dan `features` tidak dirender jika tidak diisi.
+- `problem` (tampil sebagai **Objective**), `features`, dan `highlights` (**Technical highlights**) tidak dirender jika tidak diisi.
 - Bagian **Project links** hanya muncul jika `demoUrl` atau `repoUrl` berisi URL valid.
 - Dialog tidak pernah menampilkan teks `undefined`, `null`, atau link palsu.
 

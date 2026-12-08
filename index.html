@@ -5,12 +5,14 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>Aldi Putra Nawasta | Backend &amp; Laravel Developer</title>
+    <title>Aldi Putra Nawasta | Laravel Back-End Developer</title>
     <meta
       name="description"
-      content="Portfolio of Aldi Putra Nawasta, a web developer in Cilegon, Indonesia, building Laravel applications, RESTful APIs, and payment gateway integrations."
+      content="Portfolio of Aldi Putra Nawasta, a Laravel back-end developer in Cilegon, Indonesia, building RESTful APIs, database-driven systems, and payment integrations."
     />
     <meta name="author" content="Aldi Putra Nawasta" />
+    <meta name="theme-color" content="#020617" />
+    <meta name="color-scheme" content="dark" />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#ffffff" />
 
@@ -19,21 +21,21 @@
     <meta property="og:site_name" content="Aldi Putra Nawasta" />
     <meta
       property="og:title"
-      content="Aldi Putra Nawasta | Backend &amp; Laravel Developer"
+      content="Aldi Putra Nawasta | Laravel Back-End Developer"
     />
     <meta
       property="og:description"
-      content="Web developer building Laravel applications, RESTful APIs, and payment gateway integrations."
+      content="Laravel back-end developer building RESTful APIs, database-driven systems, and payment integrations."
     />
     <meta property="og:image" content="./img/aldiputra.png" />
     <meta name="twitter:card" content="summary" />
     <meta
       name="twitter:title"
-      content="Aldi Putra Nawasta | Backend &amp; Laravel Developer"
+      content="Aldi Putra Nawasta | Laravel Back-End Developer"
     />
     <meta
       name="twitter:description"
-      content="Web developer building Laravel applications, RESTful APIs, and payment gateway integrations."
+      content="Laravel back-end developer building RESTful APIs, database-driven systems, and payment integrations."
     />
     <meta name="twitter:image" content="./img/aldiputra.png" />
 
@@ -51,8 +53,8 @@
         "@context": "https://schema.org",
         "@type": "Person",
         "name": "Aldi Putra Nawasta",
-        "jobTitle": "Backend & Laravel Developer",
-        "description": "Web developer building Laravel applications, RESTful APIs, and payment gateway integrations.",
+        "jobTitle": "Laravel Back-End Developer",
+        "description": "Laravel back-end developer building RESTful APIs, database-driven systems, and payment integrations.",
         "email": "mailto:aldi.putra.nawasta@gmail.com",
         "address": {
           "@type": "PostalAddress",
@@ -77,7 +79,7 @@
     </script>
   </head>
 
-  <body class="overflow-x-hidden bg-slate-50 font-sans text-slate-600 antialiased">
+  <body class="overflow-x-hidden bg-slate-950 font-sans text-slate-400 antialiased">
     <a href="#main" class="skip-link">Skip to main content</a>
 
     <!-- Indikator progress scroll (diisi oleh js/main.js). -->
@@ -90,7 +92,7 @@
     <!-- ================================================== -->
     <header
       id="site-header"
-      class="fixed inset-x-0 top-0 z-50 border-b border-slate-200 bg-white transition-shadow duration-300"
+      class="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-slate-950/75 backdrop-blur-xl transition-shadow duration-300"
     >
       <div class="container">
         <div class="site-header-bar flex h-16 items-center justify-between gap-4 lg:h-20">
@@ -107,11 +109,11 @@
               AP
             </span>
             <span class="hidden sm:block">
-              <span class="block text-sm font-semibold leading-5 text-slate-900">
+              <span class="block text-sm font-semibold leading-5 text-white">
                 Aldi Putra Nawasta
               </span>
-              <span class="block text-xs leading-5 text-slate-500">
-                Backend &amp; Laravel Developer
+              <span class="block text-xs leading-5 text-slate-400">
+                Laravel Back-End Developer
               </span>
             </span>
           </a>
@@ -144,7 +146,7 @@
           <!-- Mobile navigation (native <details> keeps it usable without JS) -->
           <details id="mobile-nav" class="lg:hidden">
             <summary
-              class="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+              class="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-lg border border-white/10 text-slate-300 transition-colors hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400"
             >
               <span class="sr-only">Toggle navigation</span>
               <svg
@@ -180,7 +182,7 @@
             </summary>
 
             <div
-              class="absolute inset-x-0 top-full border-t border-slate-200 bg-white p-4 shadow-lg"
+              class="absolute inset-x-0 top-full border-t border-white/10 bg-slate-950 p-4 shadow-lg"
             >
               <nav aria-label="Mobile">
                 <ul class="space-y-1">
@@ -483,7 +485,7 @@
         </div>
 
         <div class="site-menu-foot">
-          <p>Backend &amp; Laravel Developer</p>
+          <p>Laravel Back-End Developer</p>
           <p>
             Portfolio / <span data-current-year>2026</span>
           </p>
@@ -515,7 +517,7 @@
             <!-- Intro -->
             <div>
               <div
-                class="hero-enter flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500"
+                class="hero-enter flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400"
                 style="--enter-delay: 20ms"
               >
                 <span>01 / Introduction</span>
@@ -524,48 +526,49 @@
                   <span>Local time — Jakarta</span>
                   <time
                     data-local-clock
-                    class="tabular-nums text-slate-800"
+                    class="tabular-nums text-slate-200"
                     >--:--:-- WIB</time
                   >
                 </span>
               </div>
 
               <p
-                class="hero-enter mt-6 inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-brand-800"
+                class="hero-enter mt-6 inline-flex items-center gap-2 rounded-full border border-brand-400/30 bg-brand-400/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-brand-200"
                 style="--enter-delay: 90ms"
               >
-                <span class="h-1.5 w-1.5 rounded-full bg-brand-600" aria-hidden="true"></span>
-                Backend &amp; Laravel Developer
+                <span class="h-1.5 w-1.5 rounded-full bg-brand-400" aria-hidden="true"></span>
+                Laravel Back-End Developer
               </p>
 
               <h1
-                class="mt-6 text-4xl font-bold leading-[1.1] tracking-tight text-slate-900 sm:text-5xl xl:text-6xl"
+                class="mt-6 text-4xl font-bold leading-[1.1] tracking-tight text-white sm:text-5xl xl:text-6xl"
               >
                 <span class="hero-word">Hi, I'm</span>
                 <span class="hero-word">Aldi</span>
                 <span class="hero-word">Putra</span>
-                <span class="hero-word text-brand-700">Nawasta.</span>
+                <span class="hero-word text-brand-300">Nawasta.</span>
               </h1>
 
               <p
-                class="hero-enter mt-5 flex min-h-[2rem] items-center text-lg font-semibold text-slate-800 sm:text-xl"
+                class="hero-enter mt-5 flex min-h-[2rem] items-center text-lg font-semibold text-slate-200 sm:text-xl"
                 style="--enter-delay: 300ms"
               >
-                <span id="typing">Backend Developer</span>
+                <span id="typing">Laravel Back-End Developer</span>
                 <span class="typing-cursor" aria-hidden="true"></span>
                 <span class="sr-only">
-                  Backend Developer, Laravel Developer, REST API Developer,
-                  Payment Gateway Integration, IT Supervisor
+                  Laravel Back-End Developer, Backend Developer, REST API
+                  Developer, Payment Gateway Integration, IT Supervisor
                 </span>
               </p>
 
               <p
-                class="hero-enter mt-5 max-w-xl text-base leading-7 text-slate-600 sm:text-lg sm:leading-8"
+                class="hero-enter mt-5 max-w-xl text-base leading-7 text-slate-400 sm:text-lg sm:leading-8"
                 style="--enter-delay: 380ms"
               >
-                I build web applications and RESTful APIs with Laravel and PHP,
-                integrate payment gateways, and work with MySQL to deliver
-                secure, maintainable systems.
+                I build backend systems with Laravel and PHP: REST APIs,
+                database-driven applications, and payment and system
+                integrations, with a focus on clear application architecture and
+                maintainable business logic.
               </p>
 
               <div
@@ -608,30 +611,30 @@
 
               <!-- Quick facts: menggantikan angka statistik yang tidak memiliki sumber. -->
               <dl
-                class="hero-enter mt-10 grid max-w-xl grid-cols-3 gap-4 border-t border-slate-200 pt-6"
+                class="hero-enter mt-10 grid max-w-xl grid-cols-3 gap-4 border-t border-white/10 pt-6"
                 style="--enter-delay: 540ms"
               >
                 <div>
-                  <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  <dt class="text-xs font-semibold uppercase tracking-wider text-slate-400">
                     Focus
                   </dt>
-                  <dd class="mt-1 text-sm font-semibold text-slate-900">
+                  <dd class="mt-1 text-sm font-semibold text-white">
                     Backend &amp; API
                   </dd>
                 </div>
                 <div>
-                  <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  <dt class="text-xs font-semibold uppercase tracking-wider text-slate-400">
                     Stack
                   </dt>
-                  <dd class="mt-1 text-sm font-semibold text-slate-900">
+                  <dd class="mt-1 text-sm font-semibold text-white">
                     Laravel &amp; PHP
                   </dd>
                 </div>
                 <div>
-                  <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  <dt class="text-xs font-semibold uppercase tracking-wider text-slate-400">
                     Database
                   </dt>
-                  <dd class="mt-1 text-sm font-semibold text-slate-900">
+                  <dd class="mt-1 text-sm font-semibold text-white">
                     MySQL
                   </dd>
                 </div>
@@ -645,11 +648,11 @@
             >
               <div data-hero-parallax class="relative">
                 <div
-                  class="absolute -right-3 -top-3 h-full w-full rounded-[2rem] bg-brand-100 sm:-right-4 sm:-top-4"
+                  class="absolute -right-3 -top-3 h-full w-full rounded-[2rem] bg-brand-400/15 sm:-right-4 sm:-top-4"
                   aria-hidden="true"
                 ></div>
                 <div
-                  class="portrait-frame relative rounded-[2rem] border border-slate-200 bg-white p-3 shadow-soft"
+                  class="portrait-frame relative rounded-[2rem] border border-white/10 bg-slate-900 p-3 shadow-soft"
                 >
                   <img
                     src="./img/aldiputra.png"
@@ -658,14 +661,14 @@
                     height="418"
                     fetchpriority="high"
                     decoding="async"
-                    class="w-full rounded-[1.5rem] bg-slate-50 object-cover"
+                    class="w-full rounded-[1.5rem] bg-slate-800 object-cover"
                   />
                 </div>
                 <p
-                  class="absolute -bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 shadow-md"
+                  class="absolute -bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-white/10 bg-slate-900 px-4 py-2 text-xs font-medium text-slate-300 shadow-md"
                 >
                   <svg
-                    class="h-4 w-4 text-brand-700"
+                    class="h-4 w-4 text-brand-300"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -721,7 +724,7 @@
                 <span class="quote-rule" aria-hidden="true"></span>
                 <span>
                   Edsger W. Dijkstra
-                  <span class="text-slate-500">· Computer scientist</span>
+                  <span class="text-slate-400">· Computer scientist</span>
                 </span>
               </figcaption>
             </figure>
@@ -734,7 +737,7 @@
       <!-- ================================================== -->
       <section
         id="about"
-        class="scroll-mt-24 border-y border-slate-200 bg-white py-20 lg:py-28"
+        class="scroll-mt-24 border-y border-white/10 bg-slate-900/40 py-20 lg:py-28"
       >
         <div class="container">
           <div class="grid gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
@@ -742,24 +745,25 @@
               <div data-reveal="clip">
                 <p class="section-eyebrow">02 — About me</p>
                 <h2 class="section-title">
-                  Building web applications that are simple to use and maintain.
+                  Building backend systems that are reliable, clear, and
+                  maintainable.
                 </h2>
               </div>
 
-              <div class="mt-6 space-y-4 text-base leading-7 text-slate-600">
+              <div class="mt-6 space-y-4 text-base leading-7 text-slate-400">
                 <p data-reveal data-reveal-delay="80">
-                  I'm a web developer based in Cilegon, Indonesia, with a
-                  bachelor's degree in Information Systems from Serang Raya
-                  University. I focus on backend development with Laravel and
-                  PHP, and I'm comfortable working across the stack with HTML,
-                  CSS, Bootstrap, JavaScript, and MySQL.
+                  I'm a Laravel back-end developer based in Cilegon, Indonesia,
+                  with a bachelor's degree in Information Systems from Serang
+                  Raya University. I focus on application logic, REST APIs,
+                  database-driven systems, and integrations, and I'm comfortable
+                  with HTML, CSS, Bootstrap, JavaScript, and MySQL when a project
+                  requires frontend integration.
                 </p>
                 <p data-reveal data-reveal-delay="150">
-                  I've built an e-commerce site, a blogging platform, and a
-                  RESTful API, and I enjoy turning requirements into clean,
-                  maintainable code. I care about secure, well-structured
-                  applications and keep improving through hands-on work and new
-                  challenges.
+                  My work includes school payment, learning management,
+                  recruitment, student admission, and e-commerce systems. I enjoy turning requirements
+                  into reliable backend workflows, writing maintainable code, and
+                  solving practical problems through software.
                 </p>
               </div>
 
@@ -800,8 +804,8 @@
                     <circle cx="12" cy="10" r="2.5" />
                   </svg>
                 </span>
-                <h3 class="mt-4 text-sm font-semibold text-slate-900">Location</h3>
-                <p class="mt-1 text-sm leading-6 text-slate-600">
+                <h3 class="mt-4 text-sm font-semibold text-white">Location</h3>
+                <p class="mt-1 text-sm leading-6 text-slate-400">
                   Cilegon, Banten, Indonesia
                 </p>
               </div>
@@ -817,10 +821,10 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M8 8h8M8 12h6" />
                   </svg>
                 </span>
-                <h3 class="mt-4 text-sm font-semibold text-slate-900">Education</h3>
-                <p class="mt-1 text-sm leading-6 text-slate-600">
+                <h3 class="mt-4 text-sm font-semibold text-white">Education</h3>
+                <p class="mt-1 text-sm leading-6 text-slate-400">
                   Bachelor's degree in Information Systems
-                  <span class="block text-slate-500">Serang Raya University</span>
+                  <span class="block text-slate-400">Serang Raya University</span>
                 </p>
               </div>
 
@@ -834,9 +838,9 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="m8 9-4 3 4 3M16 9l4 3-4 3M14 5l-4 14" />
                   </svg>
                 </span>
-                <h3 class="mt-4 text-sm font-semibold text-slate-900">Focus</h3>
-                <p class="mt-1 text-sm leading-6 text-slate-600">
-                  Full-stack web development with Laravel, PHP, and REST APIs
+                <h3 class="mt-4 text-sm font-semibold text-white">Focus</h3>
+                <p class="mt-1 text-sm leading-6 text-slate-400">
+                  Backend development with Laravel, PHP, REST APIs, and MySQL
                 </p>
               </div>
 
@@ -851,9 +855,9 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.89a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 8.96 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1Z" />
                   </svg>
                 </span>
-                <h3 class="mt-4 text-sm font-semibold text-slate-900">Design tools</h3>
-                <p class="mt-1 text-sm leading-6 text-slate-600">
-                  Figma and Adobe Photoshop
+                <h3 class="mt-4 text-sm font-semibold text-white">Design tool</h3>
+                <p class="mt-1 text-sm leading-6 text-slate-400">
+                  Figma
                 </p>
               </div>
             </div>
@@ -868,18 +872,18 @@
         <div class="container">
           <div class="max-w-2xl" data-reveal="clip">
             <p class="section-eyebrow">03 — Skills &amp; tech stack</p>
-            <h2 class="section-title">Tools I use to build web applications.</h2>
+            <h2 class="section-title">A backend-first stack for reliable web applications.</h2>
             <p class="section-description">
-              A practical stack for building application logic, interfaces, and
-              data-driven systems. Only technologies used in my actual projects
-              are listed here.
+              Backend application logic, data, APIs, and the frontend tools I
+              use to integrate and support complete systems. Only technologies
+              used in my actual projects are listed here.
             </p>
           </div>
 
-          <div class="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-            <!-- Backend -->
+          <!-- Backend diletakkan pertama dan lebih lebar sebagai fokus utama. -->
+          <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-6">
             <div
-              class="skill-card card h-full"
+              class="skill-card card h-full lg:col-span-3"
               data-reveal="scale"
               data-reveal-delay="80"
             >
@@ -893,53 +897,43 @@
                 </span>
                 <span class="skill-index" aria-hidden="true">01</span>
               </div>
-              <h3 class="mt-5 text-base font-semibold text-slate-900">
-                Backend &amp; API
-              </h3>
-              <p class="mt-2 text-sm leading-6 text-slate-600">
-                Application logic, RESTful endpoints, and payment gateway
-                integrations.
-              </p>
+              <h3 class="mt-5 text-base font-semibold text-white">Backend Development</h3>
+              <p class="mt-2 text-sm leading-6 text-slate-400">Application logic, service layers, validation, and role-based access for Laravel applications.</p>
               <ul class="mt-5 flex flex-wrap gap-2">
                 <li class="badge">PHP</li>
                 <li class="badge">Laravel</li>
+                <li class="badge">Auth &amp; Authorization</li>
+                <li class="badge">Laravel Sanctum</li>
+                <li class="badge">Spatie Permission</li>
                 <li class="badge">Node.js</li>
-                <li class="badge">REST API</li>
-                <li class="badge">Payment Gateway</li>
               </ul>
             </div>
-
-            <!-- Frontend -->
             <div
-              class="skill-card card h-full"
+              class="skill-card card h-full lg:col-span-3"
               data-reveal="scale"
               data-reveal-delay="150"
             >
               <div class="flex items-start justify-between gap-4">
                 <span class="icon-box" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                    <rect x="3" y="4" width="18" height="16" rx="2" />
-                    <path stroke-linecap="round" d="M3 9h18M8 9v11" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h8M8 12h5M4 4h16v12H8l-4 4V4Z" />
                   </svg>
                 </span>
                 <span class="skill-index" aria-hidden="true">02</span>
               </div>
-              <h3 class="mt-5 text-base font-semibold text-slate-900">Frontend</h3>
-              <p class="mt-2 text-sm leading-6 text-slate-600">
-                Responsive interfaces built with semantic HTML and modern CSS.
-              </p>
+              <h3 class="mt-5 text-base font-semibold text-white">API &amp; Integration</h3>
+              <p class="mt-2 text-sm leading-6 text-slate-400">REST API design, payment gateway integration, callback handling, and API testing.</p>
               <ul class="mt-5 flex flex-wrap gap-2">
-                <li class="badge">HTML</li>
-                <li class="badge">CSS</li>
-                <li class="badge">JavaScript</li>
-                <li class="badge">Bootstrap</li>
-                <li class="badge">Tailwind CSS</li>
+                <li class="badge">REST API</li>
+                <li class="badge">Payment Gateway</li>
+                <li class="badge">Duitku</li>
+                <li class="badge">Midtrans</li>
+                <li class="badge">Postman</li>
+                <li class="badge">API Testing</li>
               </ul>
             </div>
-
-            <!-- Database & testing -->
             <div
-              class="skill-card card h-full"
+              class="skill-card card h-full lg:col-span-2"
               data-reveal="scale"
               data-reveal-delay="220"
             >
@@ -953,24 +947,42 @@
                 </span>
                 <span class="skill-index" aria-hidden="true">03</span>
               </div>
-              <h3 class="mt-5 text-base font-semibold text-slate-900">
-                Database &amp; Testing
-              </h3>
-              <p class="mt-2 text-sm leading-6 text-slate-600">
-                Working with relational data and validating API behavior.
-              </p>
+              <h3 class="mt-5 text-base font-semibold text-white">Database &amp; Data</h3>
+              <p class="mt-2 text-sm leading-6 text-slate-400">Relational data modeling, transactional queries, and Excel/PDF data processing.</p>
               <ul class="mt-5 flex flex-wrap gap-2">
                 <li class="badge">MySQL</li>
-                <li class="badge">Postman</li>
-                <li class="badge">API Testing</li>
+                <li class="badge">Database Design</li>
+                <li class="badge">Excel Import/Export</li>
               </ul>
             </div>
-
-            <!-- Tools -->
             <div
-              class="skill-card card h-full"
+              class="skill-card card h-full lg:col-span-2"
               data-reveal="scale"
               data-reveal-delay="290"
+            >
+              <div class="flex items-start justify-between gap-4">
+                <span class="icon-box" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="3" y="4" width="18" height="16" rx="2" />
+                    <path stroke-linecap="round" d="M3 9h18M8 9v11" />
+                  </svg>
+                </span>
+                <span class="skill-index" aria-hidden="true">04</span>
+              </div>
+              <h3 class="mt-5 text-base font-semibold text-white">Frontend Knowledge</h3>
+              <p class="mt-2 text-sm leading-6 text-slate-400">Responsive interfaces with semantic HTML and modern CSS when a project needs it.</p>
+              <ul class="mt-5 flex flex-wrap gap-2">
+                <li class="badge">HTML</li>
+                <li class="badge">CSS</li>
+                <li class="badge">JavaScript</li>
+                <li class="badge">Bootstrap</li>
+                <li class="badge">Tailwind CSS</li>
+              </ul>
+            </div>
+            <div
+              class="skill-card card h-full sm:col-span-2 lg:col-span-2"
+              data-reveal="scale"
+              data-reveal-delay="360"
             >
               <div class="flex items-start justify-between gap-4">
                 <span class="icon-box" aria-hidden="true">
@@ -978,16 +990,14 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.3-.6-.6-2.3 2.4-2.6Z" />
                   </svg>
                 </span>
-                <span class="skill-index" aria-hidden="true">04</span>
+                <span class="skill-index" aria-hidden="true">05</span>
               </div>
-              <h3 class="mt-5 text-base font-semibold text-slate-900">Tools &amp; Design</h3>
-              <p class="mt-2 text-sm leading-6 text-slate-600">
-                Version control and interface design support.
-              </p>
+              <h3 class="mt-5 text-base font-semibold text-white">Tools &amp; Workflow</h3>
+              <p class="mt-2 text-sm leading-6 text-slate-400">Version control, collaboration, and interface design support.</p>
               <ul class="mt-5 flex flex-wrap gap-2">
+                <li class="badge">Git</li>
                 <li class="badge">GitHub</li>
                 <li class="badge">Figma</li>
-                <li class="badge">Adobe Photoshop</li>
               </ul>
             </div>
           </div>
@@ -1004,7 +1014,7 @@
       -->
       <section
         id="projects"
-        class="scroll-mt-24 border-y border-slate-200 bg-white py-20 lg:py-28"
+        class="scroll-mt-24 border-y border-white/10 bg-slate-900/40 py-20 lg:py-28"
       >
         <div class="container">
           <div
@@ -1014,21 +1024,32 @@
               <p class="section-eyebrow">04 — Selected projects</p>
               <h2 class="section-title">Projects I've built.</h2>
               <p class="section-description">
-                A selection of projects built while learning and working with
-                Laravel, Node.js, and REST APIs. Open any card to explore the
-                available context, role, stack, and project links.
+                Backend-focused systems for school payments, learning
+                management, admissions, and recruitment, built with Laravel,
+                REST APIs, and payment integrations. Open any project to see my
+                contribution, key features, screenshots, and stack.
               </p>
             </div>
-            <p class="shrink-0 text-sm font-medium text-slate-500">
-              <span id="project-count">3</span> projects
+            <p class="shrink-0 text-sm font-medium text-slate-400">
+              <span id="project-count">7</span> projects
             </p>
           </div>
 
           <!-- Grid ini diisi oleh js/main.js berdasarkan data project. -->
+          <h3 class="project-group-label mt-12">Featured work</h3>
           <div
             id="project-grid"
-            class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+            class="mt-6 grid gap-6 md:grid-cols-2"
           ></div>
+
+          <!-- Project dengan featured != true; tampil hanya jika ada. -->
+          <div id="project-archive" class="mt-16" hidden>
+            <h3 class="project-group-label">Earlier work</h3>
+            <div
+              id="project-archive-grid"
+              class="project-archive-grid mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+            ></div>
+          </div>
 
           <noscript>
             <p class="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
@@ -1290,7 +1311,7 @@
     <!-- ================================================== -->
     <!-- FOOTER                                              -->
     <!-- ================================================== -->
-    <footer class="border-t border-slate-200 bg-white py-10">
+    <footer class="border-t border-white/10 bg-slate-900/40 py-10">
       <div class="container">
         <div class="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
           <div class="max-w-sm">
@@ -1304,18 +1325,18 @@
                 aria-hidden="true"
                 >AP</span
               >
-              <span class="text-sm font-semibold text-slate-900">
+              <span class="text-sm font-semibold text-white">
                 Aldi Putra Nawasta
               </span>
             </a>
-            <p class="mt-4 text-sm leading-6 text-slate-600">
-              Backend &amp; Laravel developer based in Cilegon, Indonesia.
-              Building clean, reliable web applications and APIs.
+            <p class="mt-4 text-sm leading-6 text-slate-400">
+              Laravel back-end developer based in Cilegon, Indonesia. Building
+              reliable backend systems, APIs, and integrations.
             </p>
           </div>
 
           <nav aria-label="Footer">
-            <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+            <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
               Navigation
             </h2>
             <ul class="mt-4 grid grid-cols-2 gap-x-10 gap-y-2 text-sm">
@@ -1328,7 +1349,7 @@
           </nav>
 
           <div>
-            <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+            <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
               Connect
             </h2>
             <ul class="mt-4 space-y-2 text-sm">
@@ -1360,13 +1381,13 @@
         </div>
 
         <div
-          class="mt-10 flex flex-col gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:items-center sm:justify-between"
+          class="mt-10 flex flex-col gap-3 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between"
         >
-          <p class="text-sm text-slate-500">
+          <p class="text-sm text-slate-400">
             © <span data-current-year>2026</span> Aldi Putra Nawasta. All rights
             reserved.
           </p>
-          <a href="#home" class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 transition-colors hover:text-brand-700">
+          <a href="#home" class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-400 transition-colors hover:text-brand-300">
             Back to top
             <svg
               class="h-4 w-4"
